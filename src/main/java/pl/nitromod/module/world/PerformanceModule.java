@@ -4,7 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.client.option.SimpleOption;
 import pl.nitromod.NitroMod;
 import pl.nitromod.module.Module;
 import pl.nitromod.module.ModuleOption;
@@ -17,7 +17,7 @@ import pl.nitromod.module.ModuleOption;
 public class PerformanceModule extends Module {
     private final ModuleOption preset = addOption(new ModuleOption("Preset", new String[]{"Balanced", "Max FPS"}, 0));
 
-    private record Snap(CloudRenderMode clouds, ParticlesMode particles, boolean shadows, int blend, boolean ao,
+    private record Snap(CloudRenderMode clouds, Object particles, boolean shadows, int blend, boolean ao,
                         GraphicsMode gfx, boolean vsync, int maxFps, int view, int sim, double entityDist) {}
 
     private Snap snap;
@@ -42,7 +42,7 @@ public class PerformanceModule extends Module {
                         o.getEntityDistanceScaling().getValue());
             }
             o.getCloudRenderMode().setValue(CloudRenderMode.OFF);
-            o.getParticles().setValue(ParticlesMode.DECREASED);
+            setEnumByName(o.getParticles(), "DECREASED");
             o.getEntityShadows().setValue(false);
             o.getBiomeBlendRadius().setValue(1);
             o.getAo().setValue(false);
@@ -69,7 +69,7 @@ public class PerformanceModule extends Module {
         try {
             GameOptions o = MinecraftClient.getInstance().options;
             o.getCloudRenderMode().setValue(snap.clouds());
-            o.getParticles().setValue(snap.particles());
+            setRaw(o.getParticles(), snap.particles());
             o.getEntityShadows().setValue(snap.shadows());
             o.getBiomeBlendRadius().setValue(snap.blend());
             o.getAo().setValue(snap.ao());
@@ -83,5 +83,20 @@ public class PerformanceModule extends Module {
             NitroMod.LOGGER.error("Restoring settings failed", t);
         }
         snap = null;
+    }
+
+    // Particles enum class has a different name/package between versions, so it is handled by reflection-free generics.
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void setEnumByName(SimpleOption opt, String name) {
+        Object cur = opt.getValue();
+        if (!(cur instanceof Enum e)) return;
+        for (Object c : e.getDeclaringClass().getEnumConstants()) {
+            if (((Enum) c).name().equals(name)) { opt.setValue(c); return; }
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void setRaw(SimpleOption opt, Object value) {
+        opt.setValue(value);
     }
 }
