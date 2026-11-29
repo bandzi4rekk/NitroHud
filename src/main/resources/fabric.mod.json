@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "nitromod",
+  "version": "${version}",
+  "name": "NitroMod",
+  "description": "NitroMod - HUDs, FPS boost, sky effects, kill effect, hitboxes.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["pl.nitromod.NitroMod"]
+  },
+  "mixins": ["nitromod.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

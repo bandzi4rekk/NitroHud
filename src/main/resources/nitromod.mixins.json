@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "pl.nitromod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "SkyColorMixin",
+    "FogColorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
